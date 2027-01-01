@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101416">
+  <meta name="description" content="SnapTr translates text from any selected area of your Windows screen.">
+  <title>SnapTr — translate what you see</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101416;
+      --panel: #171d1e;
+      --panel-soft: #1b2322;
+      --line: rgba(223, 238, 229, .12);
+      --text: #f2f5f0;
+      --muted: #aab6af;
+      --mint: #b8f28b;
+      --mint-dark: #76ca6a;
+      --orange: #f0a15a;
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 80% 5%, rgba(92, 154, 100, .17), transparent 33rem),
+        radial-gradient(ellipse at 4% 44%, rgba(201, 120, 66, .08), transparent 26rem),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+    a { color: inherit; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 76px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; font-weight: 750; letter-spacing: -.03em; }
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border: 1px solid rgba(184, 242, 139, .45);
+      border-radius: 11px;
+      color: var(--mint);
+      background: rgba(184, 242, 139, .08);
+    }
+    .brand-mark svg { width: 20px; height: 20px; }
+    .nav { display: flex; gap: 28px; align-items: center; color: var(--muted); font-size: 14px; }
+    .nav a { text-decoration: none; transition: color .18s ease; }
+    .nav a:hover { color: var(--text); }
+    .nav .nav-download { color: var(--mint); font-weight: 700; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.02fr .98fr;
+      gap: 56px;
+      align-items: center;
+      padding: 88px 0 92px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      gap: 9px;
+      align-items: center;
+      padding: 7px 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: #d4ded7;
+      background: rgba(255, 255, 255, .035);
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 14px rgba(184, 242, 139, .8); }
+    h1 { max-width: 620px; margin: 21px 0 20px; font-size: clamp(42px, 6.2vw, 70px); line-height: .99; letter-spacing: -.065em; }
+    h1 span { color: var(--mint); }
+    .hero-copy { max-width: 510px; margin: 0; color: var(--muted); font-size: 18px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .button {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 19px;
+      border: 1px solid transparent;
+      border-radius: 13px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 750;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .button:hover { transform: translateY(-2px); }
+    .button-primary { color: #102014; background: var(--mint); box-shadow: 0 10px 30px rgba(146, 219, 117, .16); }
+    .button-primary:hover { background: #caf9a7; }
+    .button-secondary { color: var(--text); border-color: var(--line); background: rgba(255, 255, 255, .035); }
+    .button-secondary:hover { border-color: rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .07); }
+    .download-note { margin: 13px 0 0; color: #87948c; font-size: 12px; }
+    .download-note strong { color: #b9c5bd; font-weight: 600; }
+
+    .demo-stage { position: relative; min-height: 405px; display: grid; place-items: center; }
+    .glow {
+      position: absolute;
+      width: 350px;
+      height: 350px;
+      border-radius: 50%;
+      background: rgba(150, 223, 126, .12);
+      filter: blur(85px);
+    }
+    .demo-window {
+      position: relative;
+      width: min(100%, 475px);
+      overflow: hidden;
+      border: 1px solid rgba(235, 245, 235, .32);
+      border-radius: 16px;
+      background: rgba(16, 21, 21, .88);
+      box-shadow: 0 34px 100px rgba(0, 0, 0, .55), 0 0 0 8px rgba(255, 255, 255, .025);
+      transform: rotate(1.2deg);
+      backdrop-filter: blur(18px);
+    }
+    .demo-bar { display: flex; height: 48px; align-items: center; justify-content: space-between; padding: 0 15px; border-bottom: 1px solid rgba(255, 255, 255, .09); background: rgba(255, 255, 255, .045); }
+    .demo-title { font-size: 13px; font-weight: 720; }
+    .demo-tools { display: flex; gap: 8px; }
+    .demo-tool { display: grid; width: 29px; height: 29px; place-items: center; border-radius: 8px; color: #dbe5dc; background: rgba(255, 255, 255, .06); }
+    .demo-tool.pin { color: var(--mint); }
+    .demo-tool svg { width: 15px; height: 15px; }
+    .demo-text { min-height: 274px; padding: 22px 23px 26px; background: linear-gradient(135deg, rgba(39, 57, 48, .36), rgba(14, 18, 18, .76)); }
+    .demo-line { height: 9px; margin: 0 0 14px; border-radius: 10px; background: rgba(233, 241, 232, .65); }
+    .demo-line:nth-child(1) { width: 89%; }
+    .demo-line:nth-child(2) { width: 96%; }
+    .demo-line:nth-child(3) { width: 77%; }
+    .demo-line:nth-child(4) { width: 93%; }
+    .demo-line:nth-child(5) { width: 61%; }
+    .translation {
+      margin-top: 26px;
+      padding: 16px 17px;
+      border: 1px solid rgba(184, 242, 139, .25);
+      border-radius: 12px;
+      color: #e8f3e5;
+      background: rgba(184, 242, 139, .075);
+      font-size: 14px;
+    }
+    .translation-label { display: block; margin-bottom: 5px; color: var(--mint); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .floating-tag { position: absolute; right: -3px; bottom: 23px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 13px; color: #dce8dd; background: #18201d; box-shadow: 0 15px 35px rgba(0, 0, 0, .3); font-size: 12px; }
+    .floating-tag span { color: var(--mint); font-weight: 750; }
+
+    .section { padding: 82px 0; border-top: 1px solid var(--line); }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 29px; }
+    .kicker { margin: 0 0 10px; color: var(--mint); font-size: 11px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    h2 { margin: 0; font-size: clamp(30px, 4vw, 43px); line-height: 1.08; letter-spacing: -.045em; }
+    .section-intro { max-width: 400px; margin: 0; color: var(--muted); font-size: 14px; }
+    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .feature {
+      min-height: 200px;
+      padding: 23px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(145deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .018));
+    }
+    .feature-icon { display: grid; width: 39px; height: 39px; place-items: center; margin-bottom: 22px; border: 1px solid rgba(184, 242, 139, .23); border-radius: 12px; color: var(--mint); background: rgba(184, 242, 139, .075); }
+    .feature-icon svg { width: 19px; height: 19px; }
+    h3 { margin: 0 0 8px; font-size: 17px; letter-spacing: -.02em; }
+    .feature p { margin: 0; color: var(--muted); font-size: 13px; }
+
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; counter-reset: step; }
+    .step { position: relative; padding: 24px 22px 22px; border-top: 1px solid rgba(184, 242, 139, .48); background: linear-gradient(180deg, rgba(184, 242, 139, .055), transparent 115px); counter-increment: step; }
+    .step::before { content: "0" counter(step); display: block; margin-bottom: 34px; color: var(--mint); font-size: 12px; font-weight: 800; letter-spacing: .1em; }
+    .step p { max-width: 270px; margin: 0; color: var(--muted); font-size: 13px; }
+
+    .privacy-panel {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 20px;
+      align-items: center;
+      padding: 25px;
+      border: 1px solid rgba(184, 242, 139, .18);
+      border-radius: var(--radius);
+      background: linear-gradient(110deg, rgba(184, 242, 139, .09), rgba(255, 255, 255, .025));
+    }
+    .privacy-icon { display: grid; width: 46px; height: 46px; place-items: center; border-radius: 14px; color: var(--mint); background: rgba(184, 242, 139, .1); }
+    .privacy-icon svg { width: 21px; height: 21px; }
+    .privacy-panel h3 { margin-bottom: 4px; }
+    .privacy-panel p { margin: 0; color: var(--muted); font-size: 13px; }
+    .privacy-pill { padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px; color: #c7d5ca; font-size: 11px; white-space: nowrap; }
+
+    .final-cta { padding: 75px 0 83px; text-align: center; }
+    .final-cta h2 { max-width: 610px; margin: 0 auto 15px; }
+    .final-cta p { margin: 0 auto 24px; color: var(--muted); font-size: 14px; }
+    .footer { display: flex; justify-content: space-between; gap: 20px; padding: 22px 0 28px; border-top: 1px solid var(--line); color: #849188; font-size: 11px; }
+    .footer a { color: #b3c0b7; text-decoration: none; }
+    .footer-links { display: flex; gap: 18px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    @media (max-width: 800px) {
+      .hero { grid-template-columns: 1fr; gap: 25px; padding: 66px 0 67px; }
+      .demo-stage { min-height: 350px; }
+      .demo-window { transform: none; }
+      .floating-tag { right: 5px; bottom: 3px; }
+      .section { padding: 62px 0; }
+      .section-head { display: block; }
+      .section-intro { margin-top: 14px; }
+      .feature-grid, .steps { grid-template-columns: 1fr; }
+      .feature { min-height: 0; }
+      .feature-icon { margin-bottom: 17px; }
+    }
+    @media (max-width: 520px) {
+      .wrap { width: min(100% - 28px, 1120px); }
+      .topbar { min-height: 66px; }
+      .nav { gap: 13px; font-size: 12px; }
+      .nav a:nth-child(2) { display: none; }
+      h1 { font-size: clamp(41px, 13vw, 58px); }
+      .hero-copy { font-size: 16px; }
+      .actions { flex-direction: column; align-items: stretch; }
+      .demo-stage { min-height: 335px; }
+      .demo-text { min-height: 252px; padding: 19px 16px; }
+      .floating-tag { font-size: 10px; }
+      .privacy-panel { grid-template-columns: auto 1fr; padding: 19px; }
+      .privacy-pill { grid-column: 2; justify-self: start; }
+      .footer { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap topbar">
+    <a class="brand" href="#" aria-label="SnapTr home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M8 4H4v4M16 4h4v4M4 16v4h4M20 16v4h-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 8h8v8H8z" stroke="currentColor" stroke-width="1.5" opacity=".65"/></svg>
+      </span>
+      <span>SnapTr</span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How it works</a>
+      <a class="nav-download" href="./downloads/SnapTr-Setup.exe" download>Download</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="wrap hero">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-dot"></span> Windows 10 / 11 <span aria-hidden="true">·</span> Version 0.6.27</div>
+        <h1>Translate what you <span>see.</span></h1>
+        <p class="hero-copy">SnapTr turns any selected area of your screen into clear translated text — right where you need it.</p>
+        <div class="actions">
+          <a class="button button-primary" href="./downloads/SnapTr-Setup.exe" download>
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5v10m0 0 4-4m-4 4-4-4M3 14.5v2h14v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Download for Windows
+          </a>
+          <a class="button button-secondary" href="#how-it-works">How it works</a>
+        </div>
+        <p class="download-note"><strong>SnapTr-Setup.exe</strong> · 64-bit Windows · OCR language support required</p>
+      </div>
+
+      <div class="demo-stage" aria-label="Illustration of the SnapTr translation window">
+        <div class="glow" aria-hidden="true"></div>
+        <div class="demo-window">
+          <div class="demo-bar">
+            <span class="demo-title">SnapTr</span>
+            <div class="demo-tools" aria-hidden="true">
+              <span class="demo-tool">
+                <svg viewBox="0 0 20 20" fill="none"><path d="M7 4h8v10H7zM5 6H4v10h8v-1" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              </span>
+              <span class="demo-tool pin">
+                <svg viewBox="0 0 20 20" fill="none"><path d="m12.8 3.5 3.7 3.7-2.1 1.1-.8 3.2-1.7 1.7-2.2-2.2-4.6 4.6-.9-.9 4.6-4.6-2.2-2.2 1.7-1.7 3.2-.8 1.3-1.9Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+              </span>
+              <span class="demo-tool">×</span>
+            </div>
+          </div>
+          <div class="demo-text">
+            <div class="demo-line"></div><div class="demo-line"></div><div class="demo-line"></div><div class="demo-line"></div><div class="demo-line"></div>
+            <div class="translation"><span class="translation-label">Translation</span>Choose a region. Read the translation. Keep moving.</div>
+          </div>
+        </div>
+        <div class="floating-tag"><span>Ctrl + Shift + Q</span> &nbsp;to select a region</div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="kicker">Made for your flow</p><h2>Less switching.<br>More understanding.</h2></div>
+          <p class="section-intro">Keep your focus on the app, page, or document you are reading. SnapTr puts the translation in a compact window that stays close at hand.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M8 4H4v4M16 4h4v4M4 16v4h4M20 16v4h-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            <h3>Capture a region</h3>
+            <p>Select text on screen or click a window. Windows OCR recognizes the captured content.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M5 6.5h14M5 12h9M5 17.5h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="m16 14 3 3-3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <h3>Read in place</h3>
+            <p>Your translation opens in a resizable overlay, with a softly blurred background and readable text.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M8 8h11v12H8zM5 16H4V4h12v1" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></div>
+            <h3>Keep and copy</h3>
+            <p>Pin the overlay above other windows. Selected text copies automatically; the toolbar copies everything.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how-it-works">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="kicker">Three simple steps</p><h2>From screen to meaning.</h2></div>
+          <p class="section-intro">Start with the default shortcut and choose the languages that work for you in Settings.</p>
+        </div>
+        <div class="steps">
+          <article class="step"><h3>Choose</h3><p>Press Ctrl+Shift+Q and drag over the text you want to understand.</p></article>
+          <article class="step"><h3>Translate</h3><p>SnapTr recognizes the selected content and opens the translation in its own window.</p></article>
+          <article class="step"><h3>Continue</h3><p>Resize or pin the overlay, copy the text, and return to what you were doing.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="privacy">
+      <div class="privacy-panel">
+        <div class="privacy-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 19 6v5c0 4.7-2.8 8-7 10-4.2-2-7-5.3-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div><h3>Your screen stays on your PC</h3><p>Capture and OCR run locally. SnapTr does not save screenshots; recognized text is sent to Google Translate to provide the translation.</p></div>
+        <span class="privacy-pill">Local OCR</span>
+      </div>
+    </section>
+
+    <section class="wrap final-cta">
+      <p class="kicker">Ready when you are</p>
+      <h2>Make every screen easier to read.</h2>
+      <p>Free for Windows 10 and 11. Install SnapTr and translate your first screen selection.</p>
+      <a class="button button-primary" href="./downloads/SnapTr-Setup.exe" download>
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5v10m0 0 4-4m-4 4-4-4M3 14.5v2h14v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Download SnapTr 0.6.27
+      </a>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <span>© 2027 SnapTr · Windows screen translation</span>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="#privacy">Privacy</a>
+      <a href="./downloads/SnapTr-Setup.exe" download>Setup</a>
+    </nav>
+  </footer>
+</body>
+</html>
